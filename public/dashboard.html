@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard — CampusMatch</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="container py-4">
+  <h3 class="fw-bold" id="welcomeMsg">Welcome</h3>
+  <div id="profileSummary" class="text-muted mb-4"></div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card card-elevated p-3 text-center"><a href="/profile.html" class="text-decoration-none text-dark"><i class="bi bi-person-badge fs-3 text-primary"></i><div class="fw-semibold mt-1">Your Profile</div></a></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card card-elevated p-3 text-center"><a href="/recommendations.html" class="text-decoration-none text-dark"><i class="bi bi-stars fs-3 text-primary"></i><div class="fw-semibold mt-1">Recommended Colleges</div></a></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card card-elevated p-3 text-center"><a href="/favorites.html" class="text-decoration-none text-dark"><i class="bi bi-heart fs-3 text-primary"></i><div class="fw-semibold mt-1">Saved Colleges</div></a></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card card-elevated p-3 text-center"><a href="/colleges.html" class="text-decoration-none text-dark"><i class="bi bi-search fs-3 text-primary"></i><div class="fw-semibold mt-1">Find Colleges</div></a></div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card card-elevated p-4">
+        <h5 class="fw-bold mb-3">Top Recommendations</h5>
+        <div id="topRecs"><p class="text-muted">Loading...</p></div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card card-elevated p-4">
+        <h5 class="fw-bold mb-3">Recent Searches</h5>
+        <div id="recentSearches"><p class="text-muted">Loading...</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script>
+const user = requireStudentOrRedirect();
+renderNavbar('dashboard');
+
+if (user) {
+  document.getElementById('welcomeMsg').textContent = `Welcome, ${user.name}`;
+
+  (async () => {
+    try {
+      const { data } = await API.get('/profile');
+      const sp = data.studentProfile;
+      if (sp) {
+        document.getElementById('profileSummary').innerHTML =
+          `Exam: <strong>${sp.exam}</strong> &nbsp;|&nbsp; Rank: <strong>${sp.rank ?? '—'}</strong> &nbsp;|&nbsp; Budget: <strong>₹${sp.budget ? Number(sp.budget).toLocaleString('en-IN') : '—'}/year</strong>`;
+      } else {
+        document.getElementById('profileSummary').innerHTML =
+          `<a href="/profile.html">Complete your profile</a> to unlock personalized recommendations.`;
+      }
+    } catch (e) {}
+
+    try {
+      const { data: recs } = await API.get('/recommendations');
+      const top = recs.slice(0, 5);
+      document.getElementById('topRecs').innerHTML = top.length ? top.map(r => `
+        <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+          <div>
+            <div class="fw-semibold">${r.colleges.name}</div>
+            <div class="small text-muted">${r.colleges.city}, ${r.colleges.state}</div>
+          </div>
+          <span class="badge ${r.category === 'Strong Match' ? 'badge-strong' : r.category === 'Possible Match' ? 'badge-possible' : 'badge-explore'}">${Math.round(r.match_score)}%</span>
+        </div>`).join('') : `<div class="empty-state">No recommendations available. Complete your profile first.</div>`;
+    } catch (e) {
+      document.getElementById('topRecs').innerHTML = `<div class="empty-state">No recommendations available. Complete your profile first.</div>`;
+    }
+
+    try {
+      const { data: searches } = await API.get('/searches');
+      document.getElementById('recentSearches').innerHTML = searches.length ? searches.slice(0, 6).map(s => `
+        <div class="border-bottom py-2 small">
+          <div class="text-muted">${new Date(s.created_at).toLocaleString()}</div>
+          <div>${Object.entries(s.search_parameters || {}).filter(([k,v]) => v).map(([k,v]) => `${k}: ${v}`).join(', ') || 'General search'}</div>
+        </div>`).join('') : `<div class="empty-state">No searches yet.</div>`;
+    } catch (e) {
+      document.getElementById('recentSearches').innerHTML = `<div class="empty-state">No searches yet.</div>`;
+    }
+  })();
+}
+</script>
+</body>
+</html>

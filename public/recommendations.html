@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recommendations — CampusMatch</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h3 class="fw-bold mb-0">Your Recommendations</h3>
+    <div class="d-flex gap-2">
+      <select class="form-select form-select-sm" id="sortBy" style="width:auto">
+        <option value="match_score">Sort: Match Score</option>
+        <option value="fees">Sort: Fees</option>
+        <option value="placement">Sort: Placement</option>
+        <option value="ranking">Sort: Ranking</option>
+      </select>
+      <button class="btn btn-primary btn-sm" id="regenBtn"><i class="bi bi-arrow-repeat"></i> Regenerate</button>
+    </div>
+  </div>
+  <div class="disclaimer-box mb-4" id="disclaimerBox"></div>
+  <div id="content"><p class="text-muted">Calculating personalized matches...</p></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script>
+const user = requireStudentOrRedirect();
+renderNavbar('recommendations');
+document.getElementById('disclaimerBox').textContent = ADMISSION_DISCLAIMER;
+
+let currentResults = [];
+
+function categoryBadge(cat) {
+  const cls = cat === 'Strong Match' ? 'badge-strong' : cat === 'Possible Match' ? 'badge-possible' : 'badge-explore';
+  return `<span class="badge ${cls}">${cat}</span>`;
+}
+
+function recCard(r) {
+  const c = r.college || r.colleges;
+  const breakdown = r.breakdown || r.score_breakdown;
+  const reasons = r.reasons || {};
+  const score = Math.round(r.matchScore ?? r.match_score);
+  return `
+  <div class="col-lg-6">
+    <div class="card card-elevated h-100 p-3">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+          <div class="fw-bold">${c.name}</div>
+          <div class="small text-muted">${c.city}, ${c.state}</div>
+        </div>
+        <div class="text-end">
+          <div class="fw-bold fs-5">${score}/100</div>
+          ${categoryBadge(r.category)}
+        </div>
+      </div>
+      <div class="small mb-2">
+        ${Object.entries(breakdown || {}).map(([k,v]) => v == null ? '' : `
+          <div class="d-flex justify-content-between"><span class="text-capitalize">${k.replace('_',' ')}</span><span>${v}%</span></div>
+          <div class="progress mb-1"><div class="progress-bar" style="width:${v}%"></div></div>`).join('')}
+      </div>
+      <div class="accordion accordion-flush" id="acc-${c.id}">
+        <div class="accordion-item">
+          <h2 class="accordion-header"><button class="accordion-button collapsed small py-2" type="button" data-bs-toggle="collapse" data-bs-target="#why-${c.id}">Why this college matches you</button></h2>
+          <div id="why-${c.id}" class="accordion-collapse collapse" data-bs-parent="#acc-${c.id}">
+            <div class="accordion-body small">
+              <ul class="mb-2">${(reasons.why_this_matches || []).map(x => `<li><i class="bi bi-check-circle-fill text-success me-1"></i>${x}</li>`).join('')}</ul>
+              <p class="fw-semibold mb-1">Things to verify</p>
+              <ul class="mb-0">${(reasons.things_to_verify || []).map(x => `<li>${x}</li>`).join('')}</ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-3">
+        <a href="/college-details.html?id=${c.id}" class="btn btn-outline-primary btn-sm">View Details</a>
+        <button class="btn btn-outline-secondary btn-sm" onclick="addToCompare('${c.id}')">Compare</button>
+        <button class="btn btn-outline-danger btn-sm" onclick="favorite('${c.id}', this)"><i class="bi bi-heart"></i></button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderGrouped(results) {
+  const groups = { 'Strong Match': [], 'Possible Match': [], 'Explore': [] };
+  results.forEach(r => { (groups[r.category] || groups['Explore']).push(r); });
+
+  const el = document.getElementById('content');
+  if (results.length === 0) {
+    el.innerHTML = `<div class="empty-state">No recommendations available. Complete your profile first.</div>`;
+    return;
+  }
+  el.innerHTML = Object.entries(groups).map(([name, items]) => items.length ? `
+    <h5 class="fw-bold mt-4 mb-3">${name} <span class="text-muted small">(${items.length})</span></h5>
+    <div class="row g-3">${items.map(recCard).join('')}</div>
+  ` : '').join('');
+}
+
+function applySort() {
+  const sortBy = document.getElementById('sortBy').value;
+  const sorted = [...currentResults];
+  if (sortBy === 'match_score') sorted.sort((a,b) => (b.matchScore ?? b.match_score) - (a.matchScore ?? a.match_score));
+  if (sortBy === 'fees') sorted.sort((a,b) => (a.breakdown?.fee_fit ?? a.score_breakdown?.fee_fit ?? 0) - (b.breakdown?.fee_fit ?? b.score_breakdown?.fee_fit ?? 0)).reverse();
+  if (sortBy === 'placement') sorted.sort((a,b) => (b.breakdown?.placement_fit ?? b.score_breakdown?.placement_fit ?? 0) - (a.breakdown?.placement_fit ?? a.score_breakdown?.placement_fit ?? 0));
+  if (sortBy === 'ranking') sorted.sort((a,b) => (b.breakdown?.ranking_fit ?? b.score_breakdown?.ranking_fit ?? 0) - (a.breakdown?.ranking_fit ?? a.score_breakdown?.ranking_fit ?? 0));
+  renderGrouped(sorted);
+}
+
+async function loadExisting() {
+  try {
+    const { data } = await API.get('/recommendations');
+    if (data.length === 0) return generate();
+    currentResults = data;
+    applySort();
+  } catch (e) {
+    generate();
+  }
+}
+
+async function generate() {
+  document.getElementById('content').innerHTML = `<p class="text-muted">Calculating personalized matches...</p>`;
+  try {
+    const { data } = await API.post('/recommendations', {});
+    currentResults = data;
+    applySort();
+  } catch (err) {
+    document.getElementById('content').innerHTML = `<div class="alert alert-warning">${err.message}</div>`;
+  }
+}
+
+function favorite(collegeId, btn) {
+  API.post('/favorites', { college_id: collegeId })
+    .then(() => { btn.innerHTML = '<i class="bi bi-heart-fill"></i>'; showToast('Added to favorites.'); })
+    .catch(err => showToast(err.message, 'error'));
+}
+
+function addToCompare(id) {
+  const list = JSON.parse(localStorage.getItem('crs_compare_list') || '[]');
+  if (!list.includes(id)) list.push(id);
+  localStorage.setItem('crs_compare_list', JSON.stringify(list.slice(0, 4)));
+  showToast('Added to comparison list.');
+}
+
+document.getElementById('sortBy').addEventListener('change', applySort);
+document.getElementById('regenBtn').addEventListener('click', generate);
+
+if (user) loadExisting();
+</script>
+</body>
+</html>

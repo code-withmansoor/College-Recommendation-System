@@ -1,0 +1,95 @@
+:root {
+  --primary: #4f46e5;
+  --primary-dark: #3730a3;
+  --accent: #7c3aed;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --bg-soft: #f7f7fb;
+  --radius: 14px;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-soft);
+  color: #1f2430;
+}
+
+.navbar-brand span.accent { color: var(--accent); }
+
+.gradient-hero {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+  color: #fff;
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+
+.card-elevated {
+  border: none;
+  border-radius: var(--radius);
+  box-shadow: 0 6px 20px rgba(79, 70, 229, 0.08);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.card-elevated:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(79, 70, 229, 0.14);
+}
+
+.badge-strong { background: #16a34a; }
+.badge-possible { background: #d97706; }
+.badge-explore { background: #6b7280; }
+
+.section-title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.disclaimer-box {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  font-size: 0.92rem;
+  color: #7c2d12;
+}
+
+.step-indicator .step {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #e5e7eb; color: #6b7280; font-weight: 600;
+}
+.step-indicator .step.active { background: var(--primary); color: #fff; }
+.step-indicator .step.done { background: var(--success); color: #fff; }
+
+.progress { border-radius: 8px; height: 10px; }
+
+.college-logo-fallback {
+  width: 48px; height: 48px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff; display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+}
+
+.sidebar-admin {
+  min-height: calc(100vh - 56px);
+  background: #111827;
+  color: #d1d5db;
+}
+.sidebar-admin a {
+  color: #d1d5db; display: block; padding: .6rem 1rem; text-decoration: none; border-radius: 8px;
+}
+.sidebar-admin a:hover, .sidebar-admin a.active { background: rgba(255,255,255,0.08); color: #fff; }
+
+.table-responsive-wrap { overflow-x: auto; }
+
+.empty-state {
+  text-align: center; padding: 3rem 1rem; color: #6b7280;
+}
+
+@media (max-width: 767px) {
+  .sidebar-admin { min-height: auto; }
+}

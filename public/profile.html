@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Profile — CampusMatch</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div id="app-navbar"></div>
+
+<div class="container py-4" style="max-width:760px;">
+  <h3 class="fw-bold mb-1">Your Profile</h3>
+  <p class="text-muted mb-4">This information powers your personalized recommendations.</p>
+
+  <div class="d-flex justify-content-between step-indicator mb-4" id="stepIndicator">
+    <div class="text-center"><div class="step active" data-step="1">1</div><div class="small mt-1">Exam</div></div>
+    <div class="text-center"><div class="step" data-step="2">2</div><div class="small mt-1">Branches</div></div>
+    <div class="text-center"><div class="step" data-step="3">3</div><div class="small mt-1">Budget</div></div>
+    <div class="text-center"><div class="step" data-step="4">4</div><div class="small mt-1">Preferences</div></div>
+    <div class="text-center"><div class="step" data-step="5">5</div><div class="small mt-1">Review</div></div>
+  </div>
+
+  <div id="alertBox"></div>
+
+  <div class="card card-elevated p-4">
+    <form id="profileForm">
+
+      <!-- Step 1 -->
+      <div class="step-pane" data-pane="1">
+        <h5 class="mb-3">Entrance Examination</h5>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Exam</label>
+            <select class="form-select" id="exam" required>
+              <option value="">Select exam</option>
+              <option>KCET</option><option>COMEDK</option><option>JEE Main</option><option>Other</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Exam Year</label>
+            <input type="number" class="form-control" id="exam_year" min="2000" max="2100" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Rank</label>
+            <input type="number" class="form-control" id="rank" min="1">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Score</label>
+            <input type="number" class="form-control" id="score" min="0" step="0.01">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Category</label>
+            <select class="form-select" id="category" required>
+              <option value="">Select category</option>
+              <option>General</option><option>OBC</option><option>SC</option><option>ST</option><option>EWS</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-pane d-none" data-pane="2">
+        <h5 class="mb-3">Academic Preferences</h5>
+        <p class="text-muted small">Select one or more branches, in order of preference.</p>
+        <div id="branchCheckList" class="row g-2"></div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-pane d-none" data-pane="3">
+        <h5 class="mb-3">Budget &amp; Location</h5>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Preferred State</label>
+            <input type="text" class="form-control" id="preferred_state" placeholder="e.g. Karnataka">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Preferred City</label>
+            <input type="text" class="form-control" id="preferred_city" placeholder="e.g. Bengaluru">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Maximum Annual Fee (₹)</label>
+            <input type="number" class="form-control" id="budget" min="0">
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-pane d-none" data-pane="4">
+        <h5 class="mb-3">Personal Preferences</h5>
+        <div class="form-check form-switch mb-4">
+          <input class="form-check-input" type="checkbox" id="hostel_required">
+          <label class="form-check-label" for="hostel_required">I need hostel accommodation</label>
+        </div>
+        <p class="text-muted small">How important is each factor to you?</p>
+        <div id="importanceSliders"></div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step-pane d-none" data-pane="5">
+        <h5 class="mb-3">Review</h5>
+        <div id="reviewSummary" class="small"></div>
+      </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <button type="button" class="btn btn-outline-secondary" id="prevBtn">Previous</button>
+        <button type="button" class="btn btn-primary" id="nextBtn">Next</button>
+        <button type="submit" class="btn btn-success d-none" id="saveBtn">Save Profile</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script>
+if (!requireStudentOrRedirect()) { /* redirected */ }
+renderNavbar('profile');
+
+let currentStep = 1;
+const TOTAL_STEPS = 5;
+let branches = [];
+
+const IMPORTANCE_FIELDS = [
+  { key: 'placement_importance', label: 'Placements' },
+  { key: 'fees_importance', label: 'Fees' },
+  { key: 'ranking_importance', label: 'Ranking' },
+  { key: 'infrastructure_importance', label: 'Infrastructure' },
+  { key: 'location_importance', label: 'Location' },
+  { key: 'research_importance', label: 'Academic / Research' },
+];
+
+function renderImportanceSliders() {
+  const el = document.getElementById('importanceSliders');
+  el.innerHTML = IMPORTANCE_FIELDS.map(f => `
+    <div class="mb-3">
+      <label class="form-label d-flex justify-content-between"><span>${f.label}</span></label>
+      <select class="form-select" id="${f.key}">
+        <option value="1">Low</option>
+        <option value="2" selected>Medium</option>
+        <option value="3">High</option>
+      </select>
+    </div>`).join('');
+}
+
+function showStep(step) {
+  document.querySelectorAll('.step-pane').forEach(p => p.classList.add('d-none'));
+  document.querySelector(`.step-pane[data-pane="${step}"]`).classList.remove('d-none');
+  document.querySelectorAll('#stepIndicator .step').forEach(s => {
+    const n = Number(s.dataset.step);
+    s.classList.toggle('active', n === step);
+    s.classList.toggle('done', n < step);
+  });
+  document.getElementById('prevBtn').style.visibility = step === 1 ? 'hidden' : 'visible';
+  document.getElementById('nextBtn').classList.toggle('d-none', step === TOTAL_STEPS);
+  document.getElementById('saveBtn').classList.toggle('d-none', step !== TOTAL_STEPS);
+  if (step === TOTAL_STEPS) renderReview();
+}
+
+function validateStep(step) {
+  if (step === 1) {
+    const exam = document.getElementById('exam').value;
+    const year = document.getElementById('exam_year').value;
+    const category = document.getElementById('category').value;
+    if (!exam || !year || !category) { showAlert('Please complete exam, year, and category.', 'danger'); return false; }
+  }
+  return true;
+}
+
+function showAlert(msg, type) {
+  document.getElementById('alertBox').innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if (!validateStep(currentStep)) return;
+  document.getElementById('alertBox').innerHTML = '';
+  currentStep = Math.min(TOTAL_STEPS, currentStep + 1);
+  showStep(currentStep);
+});
+document.getElementById('prevBtn').addEventListener('click', () => {
+  currentStep = Math.max(1, currentStep - 1);
+  showStep(currentStep);
+});
+
+function getSelectedBranchIds() {
+  return Array.from(document.querySelectorAll('.branch-check:checked')).map(cb => cb.value);
+}
+
+function renderReview() {
+  const selectedBranches = getSelectedBranchIds().map(id => branches.find(b => b.id === id)?.name).filter(Boolean);
+  document.getElementById('reviewSummary').innerHTML = `
+    <ul class="list-group">
+      <li class="list-group-item">Exam: <strong>${document.getElementById('exam').value}</strong> (${document.getElementById('exam_year').value})</li>
+      <li class="list-group-item">Rank: <strong>${document.getElementById('rank').value || '—'}</strong>, Score: <strong>${document.getElementById('score').value || '—'}</strong></li>
+      <li class="list-group-item">Category: <strong>${document.getElementById('category').value}</strong></li>
+      <li class="list-group-item">Preferred Branches: <strong>${selectedBranches.join(', ') || 'None selected'}</strong></li>
+      <li class="list-group-item">Budget: <strong>₹${document.getElementById('budget').value || '—'}</strong></li>
+      <li class="list-group-item">Location: <strong>${document.getElementById('preferred_city').value || '—'}, ${document.getElementById('preferred_state').value || '—'}</strong></li>
+      <li class="list-group-item">Hostel Required: <strong>${document.getElementById('hostel_required').checked ? 'Yes' : 'No'}</strong></li>
+    </ul>`;
+}
+
+async function loadBranchesAndProfile() {
+  const { data: allBranches } = await API.get('/branches', { noAuth: true });
+  branches = allBranches;
+  document.getElementById('branchCheckList').innerHTML = branches.map(b => `
+    <div class="col-md-6">
+      <div class="form-check">
+        <input class="form-check-input branch-check" type="checkbox" value="${b.id}" id="branch-${b.id}">
+        <label class="form-check-label" for="branch-${b.id}">${b.name}</label>
+      </div>
+    </div>`).join('');
+
+  renderImportanceSliders();
+
+  try {
+    const { data } = await API.get('/profile');
+    if (data.studentProfile) {
+      const sp = data.studentProfile;
+      document.getElementById('exam').value = sp.exam || '';
+      document.getElementById('exam_year').value = sp.exam_year || '';
+      document.getElementById('rank').value = sp.rank || '';
+      document.getElementById('score').value = sp.score || '';
+      document.getElementById('category').value = sp.category || '';
+      document.getElementById('preferred_state').value = sp.preferred_state || '';
+      document.getElementById('preferred_city').value = sp.preferred_city || '';
+      document.getElementById('budget').value = sp.budget || '';
+      document.getElementById('hostel_required').checked = !!sp.hostel_required;
+      IMPORTANCE_FIELDS.forEach(f => {
+        const elx = document.getElementById(f.key);
+        if (elx) elx.value = sp[f.key] || 2;
+      });
+      (data.branches || []).forEach(b => {
+        const cb = document.getElementById('branch-' + b.branch_id);
+        if (cb) cb.checked = true;
+      });
+    }
+  } catch (e) { /* no profile yet — fine */ }
+}
+
+document.getElementById('profileForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const payload = {
+    exam: document.getElementById('exam').value,
+    exam_year: Number(document.getElementById('exam_year').value),
+    rank: document.getElementById('rank').value ? Number(document.getElementById('rank').value) : null,
+    score: document.getElementById('score').value ? Number(document.getElementById('score').value) : null,
+    category: document.getElementById('category').value,
+    budget: document.getElementById('budget').value ? Number(document.getElementById('budget').value) : null,
+    preferred_state: document.getElementById('preferred_state').value || null,
+    preferred_city: document.getElementById('preferred_city').value || null,
+    hostel_required: document.getElementById('hostel_required').checked,
+    branch_ids: getSelectedBranchIds(),
+  };
+  IMPORTANCE_FIELDS.forEach(f => { payload[f.key] = Number(document.getElementById(f.key).value); });
+
+  try {
+    await API.put('/profile', payload);
+    showAlert('Profile saved! You can now view your recommendations.', 'success');
+    setTimeout(() => window.location.href = '/recommendations.html', 1000);
+  } catch (err) {
+    showAlert(err.message, 'danger');
+  }
+});
+
+loadBranchesAndProfile();
+showStep(1);
+</script>
+</body>
+</html>

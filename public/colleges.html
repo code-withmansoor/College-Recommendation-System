@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find Colleges — CampusMatch</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="container py-4">
+  <h3 class="fw-bold mb-3">Find Colleges</h3>
+
+  <div class="card card-elevated p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small">Search by name</label>
+        <input type="text" class="form-control" id="q" placeholder="e.g. RV College">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">State</label>
+        <input type="text" class="form-control" id="state" placeholder="Karnataka">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">City</label>
+        <input type="text" class="form-control" id="city" placeholder="Bengaluru">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small">Branch</label>
+        <select class="form-select" id="branch"><option value="">Any</option></select>
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-primary w-100" id="searchBtn"><i class="bi bi-search"></i> Search</button>
+      </div>
+    </div>
+    <button class="btn btn-link btn-sm mt-2 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#moreFilters">More filters</button>
+    <div class="collapse mt-3" id="moreFilters">
+      <div class="row g-2">
+        <div class="col-md-3">
+          <label class="form-label small">Max annual fees (₹)</label>
+          <input type="number" class="form-control" id="max_fees" placeholder="e.g. 300000">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small">Min avg. placement salary (₹)</label>
+          <input type="number" class="form-control" id="min_placement_salary" placeholder="e.g. 600000">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small">Best NIRF rank ≤</label>
+          <input type="number" class="form-control" id="min_ranking" placeholder="e.g. 150">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small">Hostel</label>
+          <select class="form-select" id="hostel"><option value="">Any</option><option value="true">Required</option></select>
+        </div>
+        <div class="col-md-1 d-flex align-items-end">
+          <button class="btn btn-outline-secondary w-100" id="resetBtn" type="button">Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultsMeta" class="text-muted small mb-2"></div>
+  <div id="results" class="row g-3"><p class="text-muted">Loading colleges...</p></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script>
+renderNavbar('colleges');
+
+async function loadBranchOptions() {
+  const { data } = await API.get('/branches', { noAuth: true });
+  const sel = document.getElementById('branch');
+  data.forEach(b => sel.insertAdjacentHTML('beforeend', `<option value="${b.name}">${b.name}</option>`));
+}
+
+function collegeCard(c) {
+  return `
+    <div class="col-md-6 col-lg-4">
+      <div class="card card-elevated h-100 p-3">
+        <div class="d-flex gap-3 mb-2">
+          <div class="college-logo-fallback">${c.name.charAt(0)}</div>
+          <div>
+            <div class="fw-bold">${c.name}</div>
+            <div class="small text-muted">${c.city}, ${c.state} · ${c.type || ''}</div>
+          </div>
+        </div>
+        <p class="small text-muted flex-grow-1">${(c.description || '').slice(0, 110)}${(c.description||'').length>110?'…':''}</p>
+        <a href="/college-details.html?id=${c.id}" class="btn btn-outline-primary btn-sm mt-2">View Details</a>
+      </div>
+    </div>`;
+}
+
+async function search() {
+  const params = new URLSearchParams();
+  const q = document.getElementById('q').value.trim();
+  const state = document.getElementById('state').value.trim();
+  const city = document.getElementById('city').value.trim();
+  const branch = document.getElementById('branch').value;
+  const max_fees = document.getElementById('max_fees').value;
+  const min_placement_salary = document.getElementById('min_placement_salary').value;
+  const min_ranking = document.getElementById('min_ranking').value;
+  const hostel = document.getElementById('hostel').value;
+
+  if (q) params.set('q', q);
+  if (state) params.set('state', state);
+  if (city) params.set('city', city);
+  if (branch) params.set('branch', branch);
+  if (max_fees) params.set('max_fees', max_fees);
+  if (min_placement_salary) params.set('min_placement_salary', min_placement_salary);
+  if (min_ranking) params.set('min_ranking', min_ranking);
+  if (hostel) params.set('hostel', hostel);
+  params.set('limit', '24');
+
+  const resultsEl = document.getElementById('results');
+  resultsEl.innerHTML = `<p class="text-muted">Finding colleges...</p>`;
+
+  try {
+    const { data, meta } = await API.get('/colleges?' + params.toString(), { noAuth: true });
+    document.getElementById('resultsMeta').textContent = `${data.length} college(s) found`;
+    resultsEl.innerHTML = data.length ? data.map(collegeCard).join('') : `<div class="empty-state w-100">No colleges match your filters.</div>`;
+
+    if (API.getUser()) {
+      API.post('/searches', { search_parameters: { q, state, city, branch, max_fees, min_placement_salary, min_ranking, hostel } }).catch(() => {});
+    }
+  } catch (err) {
+    resultsEl.innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+  }
+}
+
+document.getElementById('searchBtn').addEventListener('click', search);
+document.getElementById('resetBtn').addEventListener('click', () => {
+  ['q','state','city','branch','max_fees','min_placement_salary','min_ranking','hostel'].forEach(id => document.getElementById(id).value = '');
+  search();
+});
+
+loadBranchOptions().then(search);
+</script>
+</body>
+</html>

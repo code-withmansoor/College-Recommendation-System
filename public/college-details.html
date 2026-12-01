@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>College Details — CampusMatch</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="container py-4" id="pageRoot">
+  <p class="text-muted">Loading college details...</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script>
+renderNavbar('colleges');
+const id = new URLSearchParams(location.search).get('id');
+const root = document.getElementById('pageRoot');
+
+function inr(n) { return n == null ? '—' : '₹' + Number(n).toLocaleString('en-IN'); }
+
+async function toggleFavorite(collegeId, btn) {
+  if (!API.getUser()) { window.location.href = '/login.html'; return; }
+  try {
+    if (btn.dataset.fav === 'true') {
+      await API.del('/favorites/' + collegeId);
+      btn.dataset.fav = 'false';
+      btn.innerHTML = '<i class="bi bi-heart"></i> Add to Favorites';
+    } else {
+      await API.post('/favorites', { college_id: collegeId });
+      btn.dataset.fav = 'true';
+      btn.innerHTML = '<i class="bi bi-heart-fill"></i> Favorited';
+    }
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+async function load() {
+  if (!id) { root.innerHTML = '<div class="alert alert-warning">No college specified.</div>'; return; }
+  try {
+    const { data } = await API.get('/colleges/' + id, { noAuth: true });
+    const { college, branches, cutoffs, rankings, placements, fees, infrastructure } = data;
+
+    const latestFee = fees[0];
+    const latestPlacement = placements[0];
+    const latestRanking = rankings[0];
+
+    root.innerHTML = `
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div class="d-flex gap-3">
+          <div class="college-logo-fallback" style="width:64px;height:64px;font-size:1.5rem;">${college.name.charAt(0)}</div>
+          <div>
+            <h3 class="fw-bold mb-1">${college.name}</h3>
+            <div class="text-muted">${college.location || ''} ${college.city}, ${college.state} · ${college.type || ''} · Est. ${college.established_year || '—'}</div>
+            ${college.website ? `<a href="${college.website}" target="_blank" class="small">${college.website}</a>` : ''}
+          </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-outline-primary btn-sm" onclick="addToCompare('${college.id}')"><i class="bi bi-columns-gap"></i> Compare</button>
+          <button class="btn btn-outline-danger btn-sm" id="favBtn" data-fav="false" onclick="toggleFavorite('${college.id}', this)"><i class="bi bi-heart"></i> Add to Favorites</button>
+          <a class="btn btn-primary btn-sm" href="/recommendations.html"><i class="bi bi-stars"></i> Get Recommendation</a>
+        </div>
+      </div>
+
+      <p class="text-muted">${college.description || ''}</p>
+
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="card card-elevated p-3 mb-4">
+            <h5 class="fw-bold">Rankings</h5>
+            ${latestRanking ? `<p class="mb-0">${latestRanking.ranking_body} ${latestRanking.year} — Rank <strong>${latestRanking.rank}</strong></p>` : `<div class="empty-state py-2">No ranking data available.</div>`}
+          </div>
+
+          <div class="card card-elevated p-3 mb-4">
+            <h5 class="fw-bold">Admissions</h5>
+            <p class="small text-uppercase text-muted mb-2">Historical Cutoff Data</p>
+            <div class="table-responsive-wrap">
+              <table class="table table-sm">
+                <thead><tr><th>Branch</th><th>Exam</th><th>Year</th><th>Category</th><th>Cutoff Rank</th></tr></thead>
+                <tbody>
+                  ${cutoffs.length ? cutoffs.map(c => `<tr><td>${c.branches?.name || '—'}</td><td>${c.exam}</td><td>${c.year}</td><td>${c.category}</td><td>${c.cutoff_rank}</td></tr>`).join('') : `<tr><td colspan="5" class="text-muted">No historical cutoff data available.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card card-elevated p-3">
+            <h5 class="fw-bold">Academic Information</h5>
+            <p class="mb-1"><strong>Branches:</strong> ${branches.map(b => b.branches?.name).filter(Boolean).join(', ') || '—'}</p>
+            <p class="small text-muted mb-0">Faculty and detailed research facility data is not tracked in this demo dataset — verify with the official college website.</p>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="card card-elevated p-3 mb-4">
+            <h5 class="fw-bold">Placements</h5>
+            ${latestPlacement ? `
+              <div class="row text-center">
+                <div class="col-3"><div class="fw-bold">${latestPlacement.placement_percentage}%</div><div class="small text-muted">Placed</div></div>
+                <div class="col-3"><div class="fw-bold">${inr(latestPlacement.average_salary)}</div><div class="small text-muted">Average</div></div>
+                <div class="col-3"><div class="fw-bold">${inr(latestPlacement.median_salary)}</div><div class="small text-muted">Median</div></div>
+                <div class="col-3"><div class="fw-bold">${inr(latestPlacement.highest_salary)}</div><div class="small text-muted">Highest</div></div>
+              </div>
+              <div class="small text-muted mt-2">Year: ${latestPlacement.year}</div>
+            ` : `<div class="empty-state py-2">Placement data unavailable for this year.</div>`}
+          </div>
+
+          <div class="card card-elevated p-3 mb-4">
+            <h5 class="fw-bold">Fees</h5>
+            ${latestFee ? `
+              <p class="mb-1">Tuition: <strong>${inr(latestFee.tuition_fee)}</strong></p>
+              <p class="mb-1">Hostel: <strong>${inr(latestFee.hostel_fee)}</strong></p>
+              <p class="mb-1">Other: <strong>${inr(latestFee.other_fee)}</strong></p>
+              <p class="mb-0">Estimated Annual Cost: <strong>${inr(Number(latestFee.tuition_fee||0)+Number(latestFee.hostel_fee||0)+Number(latestFee.other_fee||0))}</strong> (${latestFee.year})</p>
+            ` : `<div class="empty-state py-2">Fee data unavailable.</div>`}
+          </div>
+
+          <div class="card card-elevated p-3 mb-4">
+            <h5 class="fw-bold">Infrastructure</h5>
+            ${infrastructure ? `
+              <p class="mb-1"><strong>Labs:</strong> ${infrastructure.laboratories || '—'}</p>
+              <p class="mb-1"><strong>Library:</strong> ${infrastructure.library || '—'}</p>
+              <p class="mb-1"><strong>Sports:</strong> ${infrastructure.sports || '—'}</p>
+              <p class="mb-1"><strong>Computing:</strong> ${infrastructure.computer_facilities || '—'}</p>
+              <p class="mb-2"><strong>Campus:</strong> ${infrastructure.campus_facilities || '—'}</p>
+              <div class="progress"><div class="progress-bar" style="width:${infrastructure.infrastructure_score||0}%">${infrastructure.infrastructure_score||0}</div></div>
+            ` : `<div class="empty-state py-2">No infrastructure data available.</div>`}
+          </div>
+
+          <div class="card card-elevated p-3">
+            <h5 class="fw-bold">Student Facilities</h5>
+            <p class="mb-0">Hostel: <strong>${college.hostel_available ? 'Available' : 'Not available'}</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="disclaimer-box mt-4">${ADMISSION_DISCLAIMER}</div>
+    `;
+
+    if (API.getUser()) {
+      try {
+        const { data: favs } = await API.get('/favorites');
+        if (favs.some(f => f.college_id === college.id)) {
+          const btn = document.getElementById('favBtn');
+          btn.dataset.fav = 'true';
+          btn.innerHTML = '<i class="bi bi-heart-fill"></i> Favorited';
+        }
+      } catch (e) {}
+    }
+  } catch (err) {
+    root.innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+  }
+}
+
+function addToCompare(id) {
+  const list = JSON.parse(localStorage.getItem('crs_compare_list') || '[]');
+  if (!list.includes(id)) list.push(id);
+  localStorage.setItem('crs_compare_list', JSON.stringify(list.slice(0, 4)));
+  window.location.href = '/compare.html';
+}
+
+load();
+</script>
+</body>
+</html>

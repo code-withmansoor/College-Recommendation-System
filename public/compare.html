@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare Colleges — CampusMatch</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="container py-4">
+  <h3 class="fw-bold mb-1">Compare Colleges</h3>
+  <p class="text-muted">Add 2–4 colleges from search or recommendations, then compare them here.</p>
+
+  <div class="mb-3 d-flex gap-2 flex-wrap align-items-center">
+    <select class="form-select" id="collegePicker" style="max-width:320px"><option value="">Add a college to compare…</option></select>
+    <button class="btn btn-outline-secondary btn-sm" id="clearBtn">Clear All</button>
+  </div>
+
+  <div id="content"><div class="empty-state">Add at least 2 colleges to compare.</div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script>
+renderNavbar('compare');
+
+function getList() { return JSON.parse(localStorage.getItem('crs_compare_list') || '[]'); }
+function setList(list) { localStorage.setItem('crs_compare_list', JSON.stringify(list.slice(0,4))); }
+
+async function loadPicker() {
+  const { data } = await API.get('/colleges?limit=100', { noAuth: true });
+  const sel = document.getElementById('collegePicker');
+  data.forEach(c => sel.insertAdjacentHTML('beforeend', `<option value="${c.id}">${c.name} (${c.city})</option>`));
+  sel.addEventListener('change', () => {
+    if (!sel.value) return;
+    const list = getList();
+    if (!list.includes(sel.value)) { list.push(sel.value); setList(list); }
+    sel.value = '';
+    renderComparison();
+  });
+}
+
+function row(label, cells) {
+  return `<tr><td class="fw-semibold">${label}</td>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
+}
+
+async function renderComparison() {
+  const list = getList();
+  const content = document.getElementById('content');
+  if (list.length < 2) {
+    content.innerHTML = `<div class="empty-state">Add at least 2 colleges to compare.</div>`;
+    return;
+  }
+  content.innerHTML = `<p class="text-muted">Loading comparison...</p>`;
+  try {
+    const { data, note } = await API.post('/compare', { college_ids: list }, { noAuth: true });
+    const names = data.map(d => `${d.college.name}<button class="btn btn-sm btn-link text-danger p-0 ms-1" onclick="removeCollege('${d.college.id}')"><i class="bi bi-x-circle"></i></button>`);
+
+    const html = `
+      <div class="alert alert-info small">${note}</div>
+      <div class="table-responsive-wrap">
+      <table class="table table-bordered align-middle bg-white">
+        <thead><tr><th>Parameter</th>${names.map(n => `<th>${n}</th>`).join('')}</tr></thead>
+        <tbody>
+          ${row('Location', data.map(d => `${d.college.city}, ${d.college.state}`))}
+          ${row('NIRF Rank', data.map(d => d.ranking ? d.ranking.rank : '—'))}
+          ${row('Ranking Year', data.map(d => d.ranking ? d.ranking.year : '—'))}
+          ${row('Placement %', data.map(d => d.placement ? d.placement.placement_percentage + '%' : 'Unavailable'))}
+          ${row('Average Salary', data.map(d => d.placement ? '₹' + Number(d.placement.average_salary).toLocaleString('en-IN') : '—'))}
+          ${row('Median Salary', data.map(d => d.placement ? '₹' + Number(d.placement.median_salary).toLocaleString('en-IN') : '—'))}
+          ${row('Highest Salary', data.map(d => d.placement ? '₹' + Number(d.placement.highest_salary).toLocaleString('en-IN') : '—'))}
+          ${row('Annual Fees', data.map(d => d.fee ? '₹' + (Number(d.fee.tuition_fee)+Number(d.fee.hostel_fee||0)+Number(d.fee.other_fee||0)).toLocaleString('en-IN') : '—'))}
+          ${row('Infrastructure Score', data.map(d => d.infrastructure ? d.infrastructure.infrastructure_score : '—'))}
+          ${row('Hostel', data.map(d => d.college.hostel_available ? '<span class="badge bg-success">Available</span>' : '<span class="badge bg-secondary">Not Available</span>'))}
+          ${row('Branches', data.map(d => d.branches.slice(0,4).join(', ') || '—'))}
+          ${row('Recent Historical Cutoff', data.map(d => d.recentCutoffs[0] ? `${d.recentCutoffs[0].branches?.name}: Rank ${d.recentCutoffs[0].cutoff_rank} (${d.recentCutoffs[0].year})` : 'No data'))}
+        </tbody>
+      </table>
+      </div>
+      <div class="disclaimer-box">${ADMISSION_DISCLAIMER}</div>
+    `;
+    content.innerHTML = html;
+  } catch (err) {
+    content.innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+  }
+}
+
+function removeCollege(id) {
+  setList(getList().filter(x => x !== id));
+  renderComparison();
+}
+
+document.getElementById('clearBtn').addEventListener('click', () => { setList([]); renderComparison(); });
+
+loadPicker();
+renderComparison();
+</script>
+</body>
+</html>

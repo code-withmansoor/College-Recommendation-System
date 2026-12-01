@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Favorites — CampusMatch</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="container py-4">
+  <h3 class="fw-bold mb-3">Saved Colleges</h3>
+  <div id="content"><p class="text-muted">Loading...</p></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script>
+const user = requireStudentOrRedirect();
+renderNavbar('favorites');
+
+async function load() {
+  try {
+    const { data } = await API.get('/favorites');
+    const el = document.getElementById('content');
+    if (data.length === 0) { el.innerHTML = `<div class="empty-state">No saved colleges yet.</div>`; return; }
+    el.innerHTML = `<div class="row g-3">${data.map(f => `
+      <div class="col-md-6 col-lg-4">
+        <div class="card card-elevated h-100 p-3">
+          <div class="fw-bold">${f.colleges.name}</div>
+          <div class="small text-muted mb-2">${f.colleges.city}, ${f.colleges.state}</div>
+          <div class="d-flex gap-2">
+            <a href="/college-details.html?id=${f.colleges.id}" class="btn btn-outline-primary btn-sm">View</a>
+            <button class="btn btn-outline-danger btn-sm" onclick="remove('${f.colleges.id}')"><i class="bi bi-trash"></i> Remove</button>
+          </div>
+        </div>
+      </div>`).join('')}</div>`;
+  } catch (err) {
+    document.getElementById('content').innerHTML = `<div class="alert alert-danger">${err.message}</div>`;
+  }
+}
+
+async function remove(collegeId) {
+  try { await API.del('/favorites/' + collegeId); load(); } catch (err) { showToast(err.message, 'error'); }
+}
+
+if (user) load();
+</script>
+</body>
+</html>

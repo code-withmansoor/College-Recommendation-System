@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register — CampusMatch</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="/css/style.css" rel="stylesheet">
+</head>
+<body>
+<div id="app-navbar"></div>
+<div class="container py-5" style="max-width:480px;">
+  <div class="card card-elevated p-4">
+    <h3 class="fw-bold mb-1">Create your account</h3>
+    <p class="text-muted mb-4">Start discovering colleges that fit you.</p>
+    <div id="alertBox"></div>
+    <form id="registerForm" novalidate>
+      <div class="mb-3">
+        <label class="form-label">Full Name</label>
+        <input type="text" class="form-control" id="name" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" id="email" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-control" id="password" minlength="8" required>
+        <div class="form-text">At least 8 characters.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Confirm Password</label>
+        <input type="password" class="form-control" id="confirmPassword" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100" id="submitBtn">Register</button>
+    </form>
+    <p class="text-center mt-3 mb-0">Already have an account? <a href="/login.html">Login</a></p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/common.js"></script>
+<script>
+renderNavbar('register');
+
+function showAlert(message, type) {
+  document.getElementById('alertBox').innerHTML =
+    `<div class="alert alert-${type}">${message}</div>`;
+}
+
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
+
+  if (!name || !email || !password || !confirmPassword) {
+    return showAlert('Please fill in all fields.', 'danger');
+  }
+  if (password.length < 8) {
+    return showAlert('Password must be at least 8 characters.', 'danger');
+  }
+  if (password !== confirmPassword) {
+    return showAlert('Passwords do not match.', 'danger');
+  }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'Creating account...';
+
+  try {
+    await API.post('/auth/register', { name, email, password, confirmPassword }, { noAuth: true });
+    showAlert('Account created! Redirecting to login...', 'success');
+    setTimeout(() => window.location.href = '/login.html', 1200);
+  } catch (err) {
+    showAlert(err.message, 'danger');
+    btn.disabled = false; btn.textContent = 'Register';
+  }
+});
+</script>
+</body>
+</html>
