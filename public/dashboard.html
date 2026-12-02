@@ -4,43 +4,64 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dashboard — CampusMatch</title>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="/css/style.css" rel="stylesheet">
 </head>
 <body>
 <div id="app-navbar"></div>
-<div class="container py-4">
-  <h3 class="fw-bold" id="welcomeMsg">Welcome</h3>
-  <div id="profileSummary" class="text-muted mb-4"></div>
+<div class="student-shell">
+  <aside class="student-sidebar" aria-label="Student navigation">
+    <div class="sidebar-user">
+      <div class="fw-bold" id="sidebarStudentName">Your account</div>
+      <small>Student workspace</small>
+    </div>
+    <a class="active" href="/dashboard.html"><i class="bi bi-grid-1x2-fill me-2"></i>Overview</a>
+    <a href="/recommendations.html"><i class="bi bi-stars me-2"></i>Recommendations</a>
+    <a href="/colleges.html"><i class="bi bi-search me-2"></i>Find colleges</a>
+    <a href="/favorites.html"><i class="bi bi-heart me-2"></i>Saved colleges</a>
+    <a href="/compare.html"><i class="bi bi-columns-gap me-2"></i>Compare</a>
+    <a href="/profile.html"><i class="bi bi-person-gear me-2"></i>Your profile</a>
+  </aside>
 
-  <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3">
-      <div class="card card-elevated p-3 text-center"><a href="/profile.html" class="text-decoration-none text-dark"><i class="bi bi-person-badge fs-3 text-primary"></i><div class="fw-semibold mt-1">Your Profile</div></a></div>
+  <main class="dashboard-main">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+      <div>
+        <div class="small text-primary fw-semibold text-uppercase mb-1">Student dashboard</div>
+        <h1 class="h2 fw-bold mb-1" id="welcomeMsg">Welcome</h1>
+        <div id="profileSummary" class="text-muted"></div>
+      </div>
+      <a href="/profile.html" class="btn btn-primary"><i class="bi bi-sliders me-2"></i>Update preferences</a>
     </div>
-    <div class="col-6 col-md-3">
-      <div class="card card-elevated p-3 text-center"><a href="/recommendations.html" class="text-decoration-none text-dark"><i class="bi bi-stars fs-3 text-primary"></i><div class="fw-semibold mt-1">Recommended Colleges</div></a></div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="card card-elevated p-3 text-center"><a href="/favorites.html" class="text-decoration-none text-dark"><i class="bi bi-heart fs-3 text-primary"></i><div class="fw-semibold mt-1">Saved Colleges</div></a></div>
-    </div>
-    <div class="col-6 col-md-3">
-      <div class="card card-elevated p-3 text-center"><a href="/colleges.html" class="text-decoration-none text-dark"><i class="bi bi-search fs-3 text-primary"></i><div class="fw-semibold mt-1">Find Colleges</div></a></div>
-    </div>
-  </div>
 
-  <div class="row g-4">
-    <div class="col-lg-7">
-      <div class="card card-elevated p-4">
-        <h5 class="fw-bold mb-3">Top Recommendations</h5>
-        <div id="topRecs"><p class="text-muted">Loading...</p></div>
+    <div class="card card-elevated p-3 mb-4">
+      <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+        <div><strong>Profile completion</strong><div class="small text-muted">A more complete profile helps personalize your college matches.</div></div>
+        <strong id="profileProgressLabel">—</strong>
+      </div>
+      <div class="progress"><div id="profileProgress" class="progress-bar" role="progressbar" style="width:0" aria-label="Profile completion"></div></div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-4"><a class="card card-elevated dashboard-stat text-decoration-none" href="/recommendations.html"><span class="stat-icon"><i class="bi bi-stars"></i></span><strong id="statRecommendations">—</strong><small>Recommended colleges</small></a></div>
+      <div class="col-12 col-sm-4"><a class="card card-elevated dashboard-stat text-decoration-none" href="/favorites.html"><span class="stat-icon"><i class="bi bi-heart"></i></span><strong id="statFavorites">—</strong><small>Saved colleges</small></a></div>
+      <div class="col-12 col-sm-4"><a class="card card-elevated dashboard-stat text-decoration-none" href="/colleges.html"><span class="stat-icon"><i class="bi bi-clock-history"></i></span><strong id="statSearches">—</strong><small>Recent searches</small></a></div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="card card-elevated p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 fw-bold mb-0">Top recommendations</h2><a href="/recommendations.html" class="small text-decoration-none">View all <i class="bi bi-arrow-right"></i></a></div>
+          <div id="topRecs"><p class="text-muted">Loading...</p></div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="card card-elevated p-4 h-100">
+          <h2 class="h5 fw-bold mb-3">Recent searches</h2>
+          <div id="recentSearches"><p class="text-muted">Loading...</p></div>
+        </div>
       </div>
     </div>
-    <div class="col-lg-5">
-      <div class="card card-elevated p-4">
-        <h5 class="fw-bold mb-3">Recent Searches</h5>
-        <div id="recentSearches"><p class="text-muted">Loading...</p></div>
-      </div>
-    </div>
-  </div>
+  </main>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
@@ -52,6 +73,7 @@ renderNavbar('dashboard');
 
 if (user) {
   document.getElementById('welcomeMsg').textContent = `Welcome, ${user.name}`;
+  document.getElementById('sidebarStudentName').textContent = user.name;
 
   (async () => {
     try {
@@ -60,17 +82,29 @@ if (user) {
       if (sp) {
         document.getElementById('profileSummary').innerHTML =
           `Exam: <strong>${sp.exam}</strong> &nbsp;|&nbsp; Rank: <strong>${sp.rank ?? '—'}</strong> &nbsp;|&nbsp; Budget: <strong>₹${sp.budget ? Number(sp.budget).toLocaleString('en-IN') : '—'}/year</strong>`;
+        const completionFields = [sp.exam, sp.exam_year, sp.rank, sp.category, sp.budget, sp.preferred_state, sp.preferred_city, (data.branches || []).length];
+        const completion = Math.round(completionFields.filter(Boolean).length / completionFields.length * 100);
+        document.getElementById('profileProgress').style.width = `${completion}%`;
+        document.getElementById('profileProgress').setAttribute('aria-valuenow', completion);
+        document.getElementById('profileProgressLabel').textContent = `${completion}%`;
       } else {
         document.getElementById('profileSummary').innerHTML =
           `<a href="/profile.html">Complete your profile</a> to unlock personalized recommendations.`;
+        document.getElementById('profileProgressLabel').textContent = '0%';
+        document.getElementById('profileProgress').setAttribute('aria-valuenow', '0');
       }
-    } catch (e) {}
+    } catch (e) {
+      document.getElementById('profileProgressLabel').textContent = 'Unavailable';
+      showToast(e.message, 'error');
+    }
 
     try {
       const { data: recs } = await API.get('/recommendations');
+      document.getElementById('statRecommendations').textContent = recs.length;
       const top = recs.slice(0, 5);
       document.getElementById('topRecs').innerHTML = top.length ? top.map(r => `
         <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+          <div class="dashboard-rec-image" aria-hidden="true"></div>
           <div>
             <div class="fw-semibold">${r.colleges.name}</div>
             <div class="small text-muted">${r.colleges.city}, ${r.colleges.state}</div>
@@ -79,10 +113,12 @@ if (user) {
         </div>`).join('') : `<div class="empty-state">No recommendations available. Complete your profile first.</div>`;
     } catch (e) {
       document.getElementById('topRecs').innerHTML = `<div class="empty-state">No recommendations available. Complete your profile first.</div>`;
+      document.getElementById('statRecommendations').textContent = '0';
     }
 
     try {
       const { data: searches } = await API.get('/searches');
+      document.getElementById('statSearches').textContent = searches.length;
       document.getElementById('recentSearches').innerHTML = searches.length ? searches.slice(0, 6).map(s => `
         <div class="border-bottom py-2 small">
           <div class="text-muted">${new Date(s.created_at).toLocaleString()}</div>
@@ -90,6 +126,14 @@ if (user) {
         </div>`).join('') : `<div class="empty-state">No searches yet.</div>`;
     } catch (e) {
       document.getElementById('recentSearches').innerHTML = `<div class="empty-state">No searches yet.</div>`;
+      document.getElementById('statSearches').textContent = '0';
+    }
+
+    try {
+      const { data: favorites } = await API.get('/favorites');
+      document.getElementById('statFavorites').textContent = favorites.length;
+    } catch (e) {
+      document.getElementById('statFavorites').textContent = '0';
     }
   })();
 }

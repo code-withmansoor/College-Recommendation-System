@@ -4,17 +4,20 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Compare Colleges — CampusMatch</title>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="/css/style.css" rel="stylesheet">
 </head>
 <body>
 <div id="app-navbar"></div>
 <div class="container py-4">
-  <h3 class="fw-bold mb-1">Compare Colleges</h3>
-  <p class="text-muted">Add 2–4 colleges from search or recommendations, then compare them here.</p>
+  <div class="small text-primary fw-semibold text-uppercase mb-1">Side by side</div>
+  <h1 class="h2 fw-bold mb-1">Compare Colleges</h1>
+  <p class="text-muted">Compare the details that matter to you. We show the available information without declaring a winner.</p>
 
-  <div class="mb-3 d-flex gap-2 flex-wrap align-items-center">
-    <select class="form-select" id="collegePicker" style="max-width:320px"><option value="">Add a college to compare…</option></select>
-    <button class="btn btn-outline-secondary btn-sm" id="clearBtn">Clear All</button>
+  <div class="card card-elevated p-3 mb-4 d-flex flex-row gap-2 flex-wrap align-items-center">
+    <label class="visually-hidden" for="collegePicker">Add a college to compare</label>
+    <select class="form-select" id="collegePicker" style="max-width:420px"><option value="">Add a college to compare…</option></select>
+    <button class="btn btn-outline-secondary btn-sm" id="clearBtn"><i class="bi bi-x-circle me-1"></i>Clear all</button>
   </div>
 
   <div id="content"><div class="empty-state">Add at least 2 colleges to compare.</div></div>
@@ -61,7 +64,7 @@ async function renderComparison() {
     const html = `
       <div class="alert alert-info small">${note}</div>
       <div class="table-responsive-wrap">
-      <table class="table table-bordered align-middle bg-white">
+      <table class="table table-bordered align-middle bg-white comparison-table">
         <thead><tr><th>Parameter</th>${names.map(n => `<th>${n}</th>`).join('')}</tr></thead>
         <tbody>
           ${row('Location', data.map(d => `${d.college.city}, ${d.college.state}`))}

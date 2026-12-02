@@ -4,44 +4,76 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Register — CampusMatch</title>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="/css/style.css" rel="stylesheet">
 </head>
 <body>
 <div id="app-navbar"></div>
-<div class="container py-5" style="max-width:480px;">
-  <div class="card card-elevated p-4">
-    <h3 class="fw-bold mb-1">Create your account</h3>
-    <p class="text-muted mb-4">Start discovering colleges that fit you.</p>
-    <div id="alertBox"></div>
-    <form id="registerForm" novalidate>
-      <div class="mb-3">
-        <label class="form-label">Full Name</label>
-        <input type="text" class="form-control" id="name" required>
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Email</label>
-        <input type="email" class="form-control" id="email" required>
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Password</label>
-        <input type="password" class="form-control" id="password" minlength="8" required>
-        <div class="form-text">At least 8 characters.</div>
-      </div>
-      <div class="mb-3">
-        <label class="form-label">Confirm Password</label>
-        <input type="password" class="form-control" id="confirmPassword" required>
-      </div>
-      <button type="submit" class="btn btn-primary w-100" id="submitBtn">Register</button>
-    </form>
-    <p class="text-center mt-3 mb-0">Already have an account? <a href="/login.html">Login</a></p>
-  </div>
-</div>
+<main class="auth-shell">
+  <aside class="auth-aside">
+    <div>
+      <div class="small text-uppercase fw-semibold mb-3"><i class="bi bi-mortarboard me-2"></i>CampusMatch</div>
+      <h1>Make a choice that feels like yours.</h1>
+      <p>Build your student profile and discover colleges around your rank, priorities and plans.</p>
+    </div>
+    <div class="auth-art" aria-hidden="true"><i class="bi bi-journal-bookmark-fill"></i></div>
+    <div class="small position-relative">A thoughtful shortlist begins with you.</div>
+  </aside>
+  <section class="auth-panel">
+    <div class="card">
+      <h2 class="h3 fw-bold mb-1">Create your account</h2>
+      <p class="text-muted mb-4">Start discovering colleges that fit you.</p>
+      <div id="alertBox"></div>
+      <form id="registerForm" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="name">Full name</label>
+          <input type="text" class="form-control" id="name" autocomplete="name" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="email">Email</label>
+          <input type="email" class="form-control" id="email" autocomplete="email" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-group">
+            <input type="password" class="form-control" id="password" minlength="8" autocomplete="new-password" required>
+            <button type="button" class="btn btn-outline-secondary" id="togglePassword" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye"></i></button>
+          </div>
+          <div class="form-text">At least 8 characters.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="confirmPassword">Confirm password</label>
+          <div class="input-group">
+            <input type="password" class="form-control" id="confirmPassword" autocomplete="new-password" required>
+            <button type="button" class="btn btn-outline-secondary" id="toggleConfirmPassword" aria-label="Show confirmation password" aria-pressed="false"><i class="bi bi-eye"></i></button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 py-2" id="submitBtn">Register</button>
+      </form>
+      <p class="text-center mt-3 mb-0">Already have an account? <a href="/login.html">Login</a></p>
+    </div>
+  </section>
+</main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script src="/js/api.js"></script>
 <script src="/js/common.js"></script>
 <script>
 renderNavbar('register');
+
+function bindPasswordToggle(buttonId, inputId) {
+  document.getElementById(buttonId).addEventListener('click', (event) => {
+    const input = document.getElementById(inputId);
+    const button = event.currentTarget;
+    const visible = input.type === 'password';
+    input.type = visible ? 'text' : 'password';
+    button.setAttribute('aria-label', `${visible ? 'Hide' : 'Show'} ${inputId === 'confirmPassword' ? 'confirmation password' : 'password'}`);
+    button.setAttribute('aria-pressed', String(visible));
+    button.innerHTML = `<i class="bi bi-eye${visible ? '-slash' : ''}"></i>`;
+  });
+}
+bindPasswordToggle('togglePassword', 'password');
+bindPasswordToggle('toggleConfirmPassword', 'confirmPassword');
 
 function showAlert(message, type) {
   document.getElementById('alertBox').innerHTML =

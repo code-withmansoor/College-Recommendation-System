@@ -31,8 +31,8 @@ function renderNavbar(active = '') {
   el.innerHTML = `
     <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
       <div class="container">
-        <a class="navbar-brand fw-bold" href="/index.html">Campus<span class="accent">Match</span></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+        <a class="navbar-brand fw-bold" href="/index.html"><i class="bi bi-mortarboard-fill me-2" aria-hidden="true"></i>Campus<span class="accent">Match</span></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" aria-controls="navMain" aria-expanded="false" aria-label="Toggle navigation">
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navMain">
@@ -96,4 +96,4 @@ function showToast(message, type = 'success') {
 }
 
 const ADMISSION_DISCLAIMER =
-  'Recommendations are guidance based on available college data and historical information. Match scores do not guarantee admission. Admission depends on future cutoffs, category, seat availability, counselling rules, eligibility, and other official admission criteria.';
+  'Recommendations are based on available data and historical admission trends. Admission is not guaranteed. Admission also depends on future cutoffs, category, seat availability, counselling rules, eligibility, and other official admission criteria.';

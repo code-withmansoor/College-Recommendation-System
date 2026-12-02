@@ -11,7 +11,10 @@
 <div id="app-navbar"></div>
 <div class="container py-4">
   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-    <h3 class="fw-bold mb-0">Your Recommendations</h3>
+    <div>
+      <div class="small text-primary fw-semibold text-uppercase mb-1">Made for your goals</div>
+      <h1 class="h2 fw-bold mb-0">Your Recommendations</h1>
+    </div>
     <div class="d-flex gap-2">
       <select class="form-select form-select-sm" id="sortBy" style="width:auto">
         <option value="match_score">Sort: Match Score</option>
@@ -20,6 +23,13 @@
         <option value="ranking">Sort: Ranking</option>
       </select>
       <button class="btn btn-primary btn-sm" id="regenBtn"><i class="bi bi-arrow-repeat"></i> Regenerate</button>
+    </div>
+  </div>
+  <div class="recommendation-intro mb-4">
+    <div class="d-flex align-items-center gap-3">
+      <div class="stat-icon"><i class="bi bi-stars"></i></div>
+      <div><h2 class="h5 fw-bold mb-1">A clearer path to your shortlist</h2>
+        <p class="text-muted mb-0">Matches use the preferences and admission information in your profile. Explore each breakdown and verify current details with the college.</p></div>
     </div>
   </div>
   <div class="disclaimer-box mb-4" id="disclaimerBox"></div>
@@ -48,21 +58,23 @@ function recCard(r) {
   const score = Math.round(r.matchScore ?? r.match_score);
   return `
   <div class="col-lg-6">
-    <div class="card card-elevated h-100 p-3">
+    <article class="card card-elevated recommendation-card h-100 p-3 p-md-4">
+      <div class="college-card-image" aria-hidden="true"></div>
       <div class="d-flex justify-content-between align-items-start mb-2">
-        <div>
-          <div class="fw-bold">${c.name}</div>
-          <div class="small text-muted">${c.city}, ${c.state}</div>
+        <div class="d-flex gap-3">
+          <div class="college-logo-fallback">${c.name.charAt(0)}</div>
+          <div>
+            <h2 class="college-card-title fw-bold mb-1">${c.name}</h2>
+            <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>${c.city}, ${c.state}</div>
+            <div class="mt-2">${categoryBadge(r.category)}</div>
+          </div>
         </div>
-        <div class="text-end">
-          <div class="fw-bold fs-5">${score}/100</div>
-          ${categoryBadge(r.category)}
-        </div>
+        <div class="match-score" role="img" aria-label="${score} out of 100 match score">${score}%</div>
       </div>
       <div class="small mb-2">
         ${Object.entries(breakdown || {}).map(([k,v]) => v == null ? '' : `
-          <div class="d-flex justify-content-between"><span class="text-capitalize">${k.replace('_',' ')}</span><span>${v}%</span></div>
-          <div class="progress mb-1"><div class="progress-bar" style="width:${v}%"></div></div>`).join('')}
+          <div class="d-flex justify-content-between mt-2"><span class="text-capitalize">${k.replace('_',' ')}</span><span class="fw-semibold">${v}%</span></div>
+          <div class="progress mb-1" role="progressbar" aria-label="${k.replace('_',' ')}" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:${v}%"></div></div>`).join('')}
       </div>
       <div class="accordion accordion-flush" id="acc-${c.id}">
         <div class="accordion-item">
@@ -77,11 +89,11 @@ function recCard(r) {
         </div>
       </div>
       <div class="d-flex gap-2 mt-3">
-        <a href="/college-details.html?id=${c.id}" class="btn btn-outline-primary btn-sm">View Details</a>
-        <button class="btn btn-outline-secondary btn-sm" onclick="addToCompare('${c.id}')">Compare</button>
-        <button class="btn btn-outline-danger btn-sm" onclick="favorite('${c.id}', this)"><i class="bi bi-heart"></i></button>
+        <a href="/college-details.html?id=${c.id}" class="btn btn-outline-primary btn-sm">Explore college <i class="bi bi-arrow-right ms-1"></i></a>
+        <button class="btn btn-outline-secondary btn-sm" onclick="addToCompare('${c.id}')"><i class="bi bi-columns-gap me-1"></i>Compare</button>
+        <button class="btn btn-outline-danger btn-sm" aria-label="Save ${c.name} to favorites" onclick="favorite('${c.id}', this)"><i class="bi bi-heart"></i></button>
       </div>
-    </div>
+    </article>
   </div>`;
 }
 

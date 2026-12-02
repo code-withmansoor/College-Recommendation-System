@@ -15,15 +15,29 @@
   <div class="container py-5">
     <div class="row align-items-center">
       <div class="col-lg-7">
-        <h1 class="display-4 fw-bold mb-3">Find the College That Fits You</h1>
-        <p class="lead mb-4">Compare colleges, explore admission trends, and discover institutions that match your rank, preferences, budget, and goals.</p>
+        <div class="trust-row mb-3"><i class="bi bi-stars me-2"></i>Make your next move with confidence</div>
+        <h1 class="display-4 fw-bold mb-3">Find the College That Fits <span class="gold-text">Your Future</span></h1>
+        <p class="lead mb-4">Discover, compare and explore colleges based on your entrance rank, preferences, budget and career goals.</p>
+        <form class="hero-search mb-4" id="homeSearchForm" role="search">
+          <label class="visually-hidden" for="homeSearchQuery">Search colleges by name, city or state</label>
+          <input class="form-control" type="search" id="homeSearchQuery" placeholder="Search colleges, cities or states">
+          <button class="btn btn-gold px-4" type="submit"><i class="bi bi-search me-2"></i>Find colleges</button>
+        </form>
         <div class="d-flex gap-3 flex-wrap">
-          <a href="/register.html" class="btn btn-light btn-lg fw-semibold">Find My Colleges</a>
+          <a href="/register.html" class="btn btn-gold btn-lg fw-semibold">Get my recommendations</a>
           <a href="/colleges.html" class="btn btn-outline-light btn-lg">Explore Colleges</a>
         </div>
+        <div class="trust-row d-flex flex-wrap gap-4 mt-4">
+          <span><i class="bi bi-check-circle-fill me-2"></i>Personalized matches</span>
+          <span><i class="bi bi-shield-check me-2"></i>Transparent guidance</span>
+        </div>
       </div>
-      <div class="col-lg-5 d-none d-lg-block text-center">
-        <i class="bi bi-mortarboard-fill" style="font-size: 12rem; opacity:.85;"></i>
+      <div class="col-lg-5">
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-campus-card"><i class="bi bi-buildings-fill hero-campus-icon"></i></div>
+          <div class="hero-float hero-float-one"><i class="bi bi-stars"></i><span><small>Personalized for you</small><strong>Your next chapter</strong></span></div>
+          <div class="hero-float hero-float-two"><i class="bi bi-graph-up-arrow"></i><span><small>Clear, useful insights</small><strong>Choose with confidence</strong></span></div>
+        </div>
       </div>
     </div>
   </div>
@@ -65,6 +79,22 @@
   </div>
 </section>
 
+<section class="py-5" id="explore-colleges">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end gap-3 flex-wrap mb-4">
+      <div>
+        <span class="text-primary fw-semibold small text-uppercase">Start exploring</span>
+        <h2 class="section-title mb-1">Explore Colleges</h2>
+        <p class="text-muted mb-0">Browse institutions from our college directory and find the details that matter to you.</p>
+      </div>
+      <a href="/colleges.html" class="btn btn-outline-primary">View all colleges <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-3" id="homeColleges" aria-live="polite">
+      <div class="col-12"><p class="text-muted">Loading colleges…</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="py-5 bg-white">
   <div class="container">
     <div class="row align-items-center g-5">
@@ -101,7 +131,8 @@
 
 <section class="py-5 bg-white">
   <div class="container">
-    <h2 class="section-title text-center mb-5">Explore Admission Trends</h2>
+    <h2 class="section-title text-center mb-2">Admission Guidance, Backed by Context</h2>
+    <p class="text-center text-muted mb-5">Use historical information to ask better questions and prepare for the official counselling process.</p>
     <div class="row g-4 text-center">
       <div class="col-md-4">
         <i class="bi bi-bar-chart-line fs-1 text-primary mb-2"></i>
@@ -137,7 +168,7 @@
   <div class="container">
     <div class="disclaimer-box">
       <h6 class="fw-bold mb-2"><i class="bi bi-info-circle me-2"></i>Important Admission Information</h6>
-      <p class="mb-0">Recommendations are guidance based on available college data and historical information. Match scores do not guarantee admission. Admission depends on future cutoffs, category, seat availability, counselling rules, eligibility, and other official admission criteria.</p>
+      <p class="mb-0">Recommendations are based on available data and historical admission trends. Admission is not guaranteed. Admission depends on future cutoffs, category, seat availability, counselling rules, eligibility, and other official admission criteria.</p>
     </div>
   </div>
 </section>
@@ -160,6 +191,36 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script src="/js/api.js"></script>
 <script src="/js/common.js"></script>
-<script>renderNavbar('home');</script>
+<script>
+renderNavbar('home');
+
+document.getElementById('homeSearchForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const query = document.getElementById('homeSearchQuery').value.trim();
+  window.location.href = query ? `/colleges.html?q=${encodeURIComponent(query)}` : '/colleges.html';
+});
+
+(async () => {
+  const container = document.getElementById('homeColleges');
+  try {
+    const { data } = await API.get('/colleges?limit=3', { noAuth: true });
+    container.innerHTML = data.length ? data.map(college => `
+      <div class="col-md-6 col-lg-4">
+        <article class="card card-elevated h-100 p-4">
+          <div class="college-card-image" aria-hidden="true"></div>
+          <div class="d-flex gap-3 align-items-start mb-3">
+            <div class="college-logo-fallback">${college.name.charAt(0)}</div>
+            <div><h3 class="college-card-title fw-bold mb-1">${college.name}</h3>
+              <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>${college.city}, ${college.state}</div></div>
+          </div>
+          <p class="small text-muted flex-grow-1">${college.description || college.type || 'Explore programs, admission details and campus information.'}</p>
+          <a class="btn btn-outline-primary btn-sm align-self-start" href="/college-details.html?id=${college.id}">Explore college <i class="bi bi-arrow-up-right ms-1"></i></a>
+        </article>
+      </div>`).join('') : '<div class="col-12"><div class="empty-state">College listings will appear here when available.</div></div>';
+  } catch (error) {
+    container.innerHTML = '<div class="col-12"><div class="alert alert-warning mb-0">College listings are temporarily unavailable. Browse the directory to try again.</div></div>';
+  }
+})();
+</script>
 </body>
 </html>

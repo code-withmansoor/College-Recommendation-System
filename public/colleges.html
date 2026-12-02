@@ -10,58 +10,55 @@
 <body>
 <div id="app-navbar"></div>
 <div class="container py-4">
-  <h3 class="fw-bold mb-3">Find Colleges</h3>
-
-  <div class="card card-elevated p-3 mb-4">
-    <div class="row g-2 align-items-end">
-      <div class="col-md-4">
-        <label class="form-label small">Search by name</label>
-        <input type="text" class="form-control" id="q" placeholder="e.g. RV College">
-      </div>
-      <div class="col-md-2">
-        <label class="form-label small">State</label>
-        <input type="text" class="form-control" id="state" placeholder="Karnataka">
-      </div>
-      <div class="col-md-2">
-        <label class="form-label small">City</label>
-        <input type="text" class="form-control" id="city" placeholder="Bengaluru">
-      </div>
-      <div class="col-md-2">
-        <label class="form-label small">Branch</label>
-        <select class="form-select" id="branch"><option value="">Any</option></select>
-      </div>
-      <div class="col-md-2">
-        <button class="btn btn-primary w-100" id="searchBtn"><i class="bi bi-search"></i> Search</button>
-      </div>
-    </div>
-    <button class="btn btn-link btn-sm mt-2 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#moreFilters">More filters</button>
-    <div class="collapse mt-3" id="moreFilters">
+  <div class="mb-4">
+    <div class="small text-primary fw-semibold text-uppercase mb-1">College directory</div>
+    <h1 class="h2 fw-bold mb-1">Find your next campus</h1>
+    <p class="text-muted mb-3">Search and filter the college directory using your priorities.</p>
+    <div class="card card-elevated p-2">
       <div class="row g-2">
-        <div class="col-md-3">
-          <label class="form-label small">Max annual fees (₹)</label>
-          <input type="number" class="form-control" id="max_fees" placeholder="e.g. 300000">
+        <div class="col">
+          <label class="visually-hidden" for="q">Search colleges by name</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white border-0 ps-3"><i class="bi bi-search text-primary"></i></span>
+            <input type="search" class="form-control border-0" id="q" placeholder="Search colleges by name">
+          </div>
         </div>
-        <div class="col-md-3">
-          <label class="form-label small">Min avg. placement salary (₹)</label>
-          <input type="number" class="form-control" id="min_placement_salary" placeholder="e.g. 600000">
-        </div>
-        <div class="col-md-3">
-          <label class="form-label small">Best NIRF rank ≤</label>
-          <input type="number" class="form-control" id="min_ranking" placeholder="e.g. 150">
-        </div>
-        <div class="col-md-2">
-          <label class="form-label small">Hostel</label>
-          <select class="form-select" id="hostel"><option value="">Any</option><option value="true">Required</option></select>
-        </div>
-        <div class="col-md-1 d-flex align-items-end">
-          <button class="btn btn-outline-secondary w-100" id="resetBtn" type="button">Reset</button>
-        </div>
+        <div class="col-auto"><button class="btn btn-primary h-100 px-4" id="searchBtn"><i class="bi bi-search me-1"></i>Search</button></div>
       </div>
     </div>
   </div>
 
-  <div id="resultsMeta" class="text-muted small mb-2"></div>
-  <div id="results" class="row g-3"><p class="text-muted">Loading colleges...</p></div>
+  <div class="search-layout">
+    <aside class="search-filters">
+      <div class="card card-elevated p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 filter-heading mb-0"><i class="bi bi-sliders me-2"></i>Filters</h2>
+          <button class="btn btn-link p-0 filter-clear" id="resetBtn" type="button">Clear all</button>
+        </div>
+        <div class="mb-3"><label class="form-label small" for="state">State</label><input type="text" class="form-control" id="state" placeholder="e.g. Karnataka"></div>
+        <div class="mb-3"><label class="form-label small" for="city">City</label><input type="text" class="form-control" id="city" placeholder="e.g. Bengaluru"></div>
+        <div class="mb-3"><label class="form-label small" for="branch">Branch</label><select class="form-select" id="branch"><option value="">Any branch</option></select></div>
+        <hr>
+        <div class="mb-3"><label class="form-label small" for="max_fees">Max annual fees (₹)</label><input type="number" class="form-control" id="max_fees" placeholder="e.g. 300000"></div>
+        <div class="mb-3"><label class="form-label small" for="min_placement_salary">Min average placement salary (₹)</label><input type="number" class="form-control" id="min_placement_salary" placeholder="e.g. 600000"></div>
+        <div class="mb-3"><label class="form-label small" for="min_ranking">NIRF rank up to</label><input type="number" class="form-control" id="min_ranking" placeholder="e.g. 150"></div>
+        <div class="mb-3"><label class="form-label small" for="hostel">Hostel</label><select class="form-select" id="hostel"><option value="">Any</option><option value="true">Available</option></select></div>
+        <button class="btn btn-outline-primary w-100" type="button" id="applyFilters"><i class="bi bi-funnel me-1"></i>Apply filters</button>
+      </div>
+    </aside>
+    <section class="search-results" aria-label="College search results">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div id="resultsMeta" class="text-muted small"></div>
+        <label class="small d-flex align-items-center gap-2">Sort by
+          <select class="form-select form-select-sm" id="sortBy" style="width:auto">
+            <option value="name">Name: A to Z</option><option value="name-desc">Name: Z to A</option><option value="city">City</option>
+          </select>
+        </label>
+      </div>
+      <div id="activeFilters" class="d-flex flex-wrap gap-2 mb-3" aria-live="polite"></div>
+      <div id="results" class="row g-3"><p class="text-muted">Loading colleges...</p></div>
+    </section>
+  </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
@@ -79,18 +76,48 @@ async function loadBranchOptions() {
 function collegeCard(c) {
   return `
     <div class="col-md-6 col-lg-4">
-      <div class="card card-elevated h-100 p-3">
+      <article class="card card-elevated h-100 p-3">
+        <div class="college-card-image" aria-hidden="true"></div>
         <div class="d-flex gap-3 mb-2">
           <div class="college-logo-fallback">${c.name.charAt(0)}</div>
           <div>
-            <div class="fw-bold">${c.name}</div>
-            <div class="small text-muted">${c.city}, ${c.state} · ${c.type || ''}</div>
+            <h2 class="college-card-title fw-bold mb-1">${c.name}</h2>
+            <div class="small text-muted"><i class="bi bi-geo-alt me-1"></i>${c.city}, ${c.state} · ${c.type || ''}</div>
           </div>
         </div>
         <p class="small text-muted flex-grow-1">${(c.description || '').slice(0, 110)}${(c.description||'').length>110?'…':''}</p>
-        <a href="/college-details.html?id=${c.id}" class="btn btn-outline-primary btn-sm mt-2">View Details</a>
-      </div>
+        <div class="d-flex justify-content-between align-items-center mt-2">
+          <span class="small text-muted">${c.hostel_available ? '<i class="bi bi-check-circle text-success me-1"></i>Hostel available' : ''}</span>
+          <a href="/college-details.html?id=${c.id}" class="btn btn-outline-primary btn-sm">View details <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+      </article>
     </div>`;
+}
+
+let currentColleges = [];
+let currentMeta = 0;
+
+function renderResults() {
+  const sortBy = document.getElementById('sortBy').value;
+  const sorted = [...currentColleges];
+  if (sortBy === 'name-desc') sorted.sort((a, b) => b.name.localeCompare(a.name));
+  if (sortBy === 'name') sorted.sort((a, b) => a.name.localeCompare(b.name));
+  if (sortBy === 'city') sorted.sort((a, b) => String(a.city || '').localeCompare(String(b.city || '')) || a.name.localeCompare(b.name));
+  document.getElementById('results').innerHTML = sorted.length
+    ? sorted.map(collegeCard).join('')
+    : `<div class="empty-state w-100">No colleges match your filters.</div>`;
+  document.getElementById('resultsMeta').textContent = `${currentMeta} college(s) found`;
+}
+
+function renderActiveFilters() {
+  const labels = [['q', 'Search'], ['state', 'State'], ['city', 'City'], ['branch', 'Branch'], ['max_fees', 'Max fees'], ['min_placement_salary', 'Min salary'], ['min_ranking', 'Rank up to'], ['hostel', 'Hostel']];
+  const values = labels.map(([id, label]) => {
+    const value = document.getElementById(id).value;
+    if (!value) return '';
+    const display = id === 'branch' ? document.querySelector('#branch option:checked').textContent : value === 'true' ? 'Available' : value;
+    return `<span class="filter-chip"><i class="bi bi-check2"></i>${label}: ${display}</span>`;
+  }).filter(Boolean);
+  document.getElementById('activeFilters').innerHTML = values.join('');
 }
 
 async function search() {
@@ -116,11 +143,13 @@ async function search() {
 
   const resultsEl = document.getElementById('results');
   resultsEl.innerHTML = `<p class="text-muted">Finding colleges...</p>`;
+  renderActiveFilters();
 
   try {
-    const { data, meta } = await API.get('/colleges?' + params.toString(), { noAuth: true });
-    document.getElementById('resultsMeta').textContent = `${data.length} college(s) found`;
-    resultsEl.innerHTML = data.length ? data.map(collegeCard).join('') : `<div class="empty-state w-100">No colleges match your filters.</div>`;
+    const { data } = await API.get('/colleges?' + params.toString(), { noAuth: true });
+    currentColleges = data;
+    currentMeta = data.length;
+    renderResults();
 
     if (API.getUser()) {
       API.post('/searches', { search_parameters: { q, state, city, branch, max_fees, min_placement_salary, min_ranking, hostel } }).catch(() => {});
@@ -131,12 +160,16 @@ async function search() {
 }
 
 document.getElementById('searchBtn').addEventListener('click', search);
+document.getElementById('applyFilters').addEventListener('click', search);
+document.getElementById('sortBy').addEventListener('change', renderResults);
+document.getElementById('q').addEventListener('keydown', (event) => { if (event.key === 'Enter') search(); });
 document.getElementById('resetBtn').addEventListener('click', () => {
   ['q','state','city','branch','max_fees','min_placement_salary','min_ranking','hostel'].forEach(id => document.getElementById(id).value = '');
   search();
 });
 
-loadBranchOptions().then(search);
+document.getElementById('q').value = new URLSearchParams(location.search).get('q') || '';
+loadBranchOptions().catch(err => showToast(err.message, 'error')).finally(search);
 </script>
 </body>
 </html>

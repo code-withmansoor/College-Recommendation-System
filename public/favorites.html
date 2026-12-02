@@ -10,7 +10,8 @@
 <body>
 <div id="app-navbar"></div>
 <div class="container py-4">
-  <h3 class="fw-bold mb-3">Saved Colleges</h3>
+  <div class="small text-primary fw-semibold text-uppercase mb-1">Your shortlist</div>
+  <h1 class="h2 fw-bold mb-3">Saved Colleges</h1>
   <div id="content"><p class="text-muted">Loading...</p></div>
 </div>
 
@@ -29,6 +30,7 @@ async function load() {
     el.innerHTML = `<div class="row g-3">${data.map(f => `
       <div class="col-md-6 col-lg-4">
         <div class="card card-elevated h-100 p-3">
+          <div class="college-card-image" aria-hidden="true"></div>
           <div class="fw-bold">${f.colleges.name}</div>
           <div class="small text-muted mb-2">${f.colleges.city}, ${f.colleges.state}</div>
           <div class="d-flex gap-2">
